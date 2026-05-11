@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsicoFarma · Antidepresivos — UPS Ecuador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #0B1929;
+  --navy2:   #0F2236;
+  --navy3:   #152E47;
+  --teal:    #00C9A7;
+  --teal2:   #00A88A;
+  --blue:    #4DA6FF;
+  --gold:    #FFD166;
+  --coral:   #FF6B6B;
+  --purple:  #9B8BFF;
+  --green:   #06D6A0;
+  --orange:  #FF9F1C;
+  --white:   #FFFFFF;
+  --text:    #E8F4F8;
+  --muted:   #7FA8BF;
+  --card:    rgba(15,34,54,0.85);
+  --card2:   rgba(21,46,71,0.7);
+  --border:  rgba(0,201,167,0.2);
+  --r: 12px;
+  --r2: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background dots pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0,201,167,0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Glow blobs */
+body::after {
+  content: '';
+  position: fixed;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,201,167,0.06) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blob2 {
+  position: fixed;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(77,166,255,0.05) 0%, transparent 70%);
+  bottom: -150px; left: -150px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  min-height: 100vh;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; animation: fadeIn 0.3s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── HEADER ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--teal); }
+.logo sub {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  vertical-align: middle;
+  margin-left: 6px;
+  letter-spacing: 0.08em;
+}
+.score-bar { display: flex; gap: 8px; align-items: center; }
+.badge {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+.badge.pts { color: var(--teal); border-color: rgba(0,201,167,0.4); }
+.badge.streak { color: var(--gold); border-color: rgba(255,209,102,0.4); }
+
+/* ── HOME GRID ── */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.75rem;
+}
+.menu-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.menu-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,201,167,0.05) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.menu-card:hover { border-color: rgba(0,201,167,0.5); transform: translateY(-2px); }
+.menu-card:hover::before { opacity: 1; }
+.menu-card.featured { border-color: rgba(0,201,167,0.6); }
+.menu-card .m-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--r2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 0.75rem;
+}
+.menu-card .m-title { font-size: 15px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+.menu-card .m-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.menu-card .m-count {
+  position: absolute; top: 12px; right: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+}
+
+/* ── STAT ROW ── */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.75rem; }
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px;
+  text-align: center;
+}
+.stat .sn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 600; color: var(--teal);
+  display: block; margin-bottom: 2px;
+}
+.stat .sl { font-size: 11px; color: var(--muted); }
+
+/* ── PROGRESS BAR ── */
+.prog-wrap { margin-bottom: 1.5rem; }
+.prog-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.prog-track { height: 4px; background: var(--card2); border-radius: 2px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--blue)); border-radius: 2px; transition: width 0.4s ease; }
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.q-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 1rem; flex-wrap: wrap;
+}
+.tag {
+  background: rgba(0,201,167,0.1);
+  border: 1px solid rgba(0,201,167,0.25);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--teal);
+  letter-spacing: 0.04em;
+}
+.tag.blue { background: rgba(77,166,255,0.1); border-color: rgba(77,166,255,0.25); color: var(--blue); }
+.tag.gold { background: rgba(255,209,102,0.1); border-color: rgba(255,209,102,0.25); color: var(--gold); }
+.tag.coral { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.25); color: var(--coral); }
+.timer-badge {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 600;
+  color: var(--teal);
+}
+.timer-badge.warn { color: var(--coral); animation: pulse 0.5s infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+
+.q-text {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--white);
+  margin-bottom: 1.25rem;
+  font-weight: 500;
+}
+
+/* ── OPTIONS ── */
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt-btn {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  line-height: 1.5;
+}
+.opt-btn:hover:not(:disabled) { border-color: rgba(0,201,167,0.5); background: rgba(0,201,167,0.06); }
+.opt-btn.correct { background: rgba(6,214,160,0.12); border-color: var(--green); color: #b8ffe9; }
+.opt-btn.wrong { background: rgba(255,107,107,0.1); border-color: var(--coral); color: #ffd0d0; }
+.opt-btn:disabled { cursor: default; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  border-radius: var(--r2);
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  margin-top: 1rem;
+}
+.feedback.ok { background: rgba(6,214,160,0.1); border-left: 3px solid var(--green); color: #b8ffe9; }
+.feedback.bad { background: rgba(255,107,107,0.1); border-left: 3px solid var(--coral); color: #ffd0d0; }
+.feedback.info { background: rgba(77,166,255,0.1); border-left: 3px solid var(--blue); color: #c4e0ff; }
+.feedback strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+/* ── BUTTONS ── */
+.btn {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: rgba(0,201,167,0.08); border-color: rgba(0,201,167,0.4); }
+.btn:active { transform: scale(0.98); }
+.btn.primary {
+  background: var(--teal);
+  color: var(--navy);
+  border-color: var(--teal);
+  font-weight: 600;
+}
+.btn.primary:hover { background: var(--teal2); border-color: var(--teal2); }
+.btn.back { font-size: 13px; padding: 8px 14px; }
+.btn-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+
+/* ── CASE BANNER ── */
+.case-banner {
+  background: linear-gradient(135deg, var(--navy3) 0%, rgba(21,46,71,0.95) 100%);
+  border: 1px solid rgba(77,166,255,0.3);
+  border-radius: var(--r);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.case-banner::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(77,166,255,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.case-name { font-size: 17px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+.case-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.case-sym { font-size: 13.5px; line-height: 1.7; color: var(--text); }
+.case-dx {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(77,166,255,0.2);
+  font-size: 12.5px;
+  color: var(--blue);
+}
+
+/* ── DRUG GRID ── */
+.drug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.drug-opt {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.drug-opt:hover { border-color: rgba(0,201,167,0.5); background: rgba(0,201,167,0.06); }
+.drug-opt.selected { border: 2px solid var(--teal); background: rgba(0,201,167,0.08); }
+.drug-opt.correct { background: rgba(6,214,160,0.12); border-color: var(--green); }
+.drug-opt.wrong { background: rgba(255,107,107,0.1); border-color: var(--coral); }
+.drug-opt .d-abbr { font-size: 15px; font-weight: 700; color: var(--white); display: block; margin-bottom: 3px; }
+.drug-opt .d-full { font-size: 10px; color: var(--muted); line-height: 1.3; display: block; }
+
+/* ── PSICO BOX ── */
+.psico-box {
+  background: rgba(77,166,255,0.07);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 var(--r2) var(--r2) 0;
+  padding: 14px 16px;
+  margin-top: 1rem;
+}
+.psico-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--blue);
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.psico-q { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+.key-list { list-style: none; }
+.key-list li {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 4px 0 4px 16px;
+  position: relative;
+  line-height: 1.5;
+}
+.key-list li::before {
+  content: '→';
+  position: absolute; left: 0;
+  color: var(--teal);
+}
+
+/* ── TEXTAREA ── */
+.ta-wrap { margin-top: 1rem; }
+.ta-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 6px;
+}
+textarea {
+  width: 100%;
+  background: rgba(11,25,41,0.8);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--text);
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.6;
+  transition: border-color 0.15s;
+}
+textarea:focus { outline: none; border-color: rgba(0,201,167,0.6); }
+textarea::placeholder { color: var(--muted); opacity: 0.7; }
+.ta-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+/* ── REFERENCE ── */
+.tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+.tab-btn {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 13px; font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.15s;
+}
+.tab-btn.active { background: var(--teal); color: var(--navy); border-color: var(--teal); font-weight: 600; }
+.ref-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1rem;
+  margin-bottom: 8px;
+}
+.ref-name { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 6px; }
+.nt-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.nt-chip {
+  background: rgba(0,201,167,0.1);
+  border: 1px solid rgba(0,201,167,0.25);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-size: 11px; font-weight: 600;
+  color: var(--teal);
+}
+.ref-detail { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 4px; }
+.ref-detail strong { color: var(--text); }
+.collapse-toggle {
+  background: none; border: none;
+  font-size: 12px; color: var(--teal);
+  cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+  padding: 4px 0; display: flex; align-items: center; gap: 4px;
+}
+.collapse-body { display: none; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+.collapse-body.open { display: block; }
+
+/* ── FINISH SCREEN ── */
+.finish-center {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.trophy { font-size: 56px; margin-bottom: 1rem; display: block; }
+.finish-title {
+  font-family: 'Fraunces', serif;
+  font-size: 28px; font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.finish-msg { font-size: 14px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
+
+/* ── POINTS POPUP ── */
+.pts-pop {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--teal);
+  color: var(--navy);
+  padding: 12px 28px;
+  border-radius: 40px;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  pointer-events: none;
+  z-index: 9999;
+  transition: all 0.5s;
+}
+
+/* ── LEADERBOARD ── */
+.lb-list { list-style: none; }
+.lb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.lb-item:last-child { border: none; }
+.lb-rank {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+}
+.lb-rank.r1 { background: rgba(255,209,102,0.2); color: var(--gold); }
+.lb-rank.r2 { background: rgba(232,244,248,0.1); color: var(--text); }
+.lb-rank.r3 { background: rgba(255,107,107,0.15); color: var(--coral); }
+.lb-pts { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--teal); }
+
+/* ── SCENARIO BOX ── */
+.scenario-box {
+  background: rgba(21,46,71,0.8);
+  border: 1px solid rgba(155,139,255,0.3);
+  border-radius: var(--r2);
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #dde8f5;
+  margin-bottom: 1.25rem;
+  font-style: italic;
+}
+.scenario-box::before {
+  content: '"';
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  color: var(--purple);
+  line-height: 0;
+  vertical-align: -10px;
+  margin-right: 4px;
+}
+
+/* ── CONFIRM BTN ROW ── */
+#confirm-row { margin-bottom: 0; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 520px) {
+  .menu-grid { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .drug-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="blob2"></div>
+
+<div id="app">
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="scr-home" class="screen active">
+  <div class="top-bar">
+    <div class="logo">Psico<span>Farma</span><sub>UPS · Ecuador 🇪🇨</sub></div>
+    <div class="score-bar">
+      <div class="badge pts">⭐ <span id="total-pts">0</span></div>
+      <div class="badge streak">🔥 <span id="streak-n">0</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">Elige tu módulo de aprendizaje</div>
+  <div class="menu-grid">
+    <button class="menu-card featured" onclick="startModule('trivia')">
+      <div class="m-icon" style="background:rgba(0,201,167,0.15)">⚡</div>
+      <div class="m-title">Trivia Rápida</div>
+      <div class="m-sub">Mecanismos, NT y fármacos · Cronometrada</div>
+      <div class="m-count" id="cnt-trivia">0/12</div>
+    </button>
+    <button class="menu-card" onclick="startModule('cases')">
+      <div class="m-icon" style="background:rgba(77,166,255,0.15)">🏥</div>
+      <div class="m-title">Casos Clínicos</div>
+      <div class="m-sub">5 casos ecuatorianos · Elige el fármaco</div>
+      <div class="m-count" id="cnt-cases">0/5</div>
+    </button>
+    <button class="menu-card" onclick="startModule('psico')">
+      <div class="m-icon" style="background:rgba(155,139,255,0.15)">💬</div>
+      <div class="m-title">Psicoeducación</div>
+      <div class="m-sub">Escribe tu respuesta al paciente</div>
+      <div class="m-count" id="cnt-psico">0/4</div>
+    </button>
+    <button class="menu-card" onclick="showScreen('scr-ref')">
+      <div class="m-icon" style="background:rgba(255,159,28,0.15)">📖</div>
+      <div class="m-title">Referencia Rápida</div>
+      <div class="m-sub">Consulta NT, mecanismos y fármacos</div>
+    </button>
+  </div>
+
+  <div class="section-label">Mi progreso</div>
+  <div class="stat-row">
+    <div class="stat"><span class="sn" id="st-trivia">0/12</span><span class="sl">Trivia</span></div>
+    <div class="stat"><span class="sn" id="st-cases">0/5</span><span class="sl">Casos</span></div>
+    <div class="stat"><span class="sn" id="st-psico">0/4</span><span class="sl">Psicoeducación</span></div>
+    <div class="stat"><span class="sn" id="st-pct">0%</span><span class="sl">Total</span></div>
+  </div>
+
+  <div class="section-label">Ranking de sesión</div>
+  <ul class="lb-list" id="lb-list">
+    <li class="lb-item">
+      <div class="lb-rank r1">1</div>
+      <span>Tú — Estudiante UPS</span>
+      <span class="lb-pts" id="lb-pts">0 pts</span>
+    </li>
+  </ul>
+</div>
+
+<!-- ═══════════════ TRIVIA ═══════════════ -->
+<div id="scr-trivia" class="screen">
+  <div class="top-bar">
+    <button class="btn back" onclick="goHome()">← Inicio</button>
+    <div class="score-bar">
+      <span class="timer-badge" id="t-timer">⏱ 30s</span>
+      <div class="badge pts">⭐ <span id="t-pts">0</span></div>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span id="t-prog-label">Pregunta 1 de 12</span><span id="t-correct">0 correctas</span></div>
+    <div class="prog-track"><div class="prog-fill" id="t-prog" style="width:0%"></div></div>
+  </div>
+  <div id="trivia-body"></div>
+</div>
+
+<!-- ═══════════════ CASES ═══════════════ -->
+<div id="scr-cases" class="screen">
+  <div class="top-bar">
+    <button class="btn back" onclick="goHome()">← Inicio</button>
+    <div class="score-bar">
+      <div class="badge pts">⭐ <span id="c-pts">0</span></div>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span id="c-prog-label">Caso 1 de 5</span><span id="c-correct">0 correctos</span></div>
+    <div class="prog-track"><div class="prog-fill" id="c-prog" style="width:0%"></div></div>
+  </div>
+  <div id="cases-body"></div>
+</div>
+
+<!-- ═══════════════ PSICO ═══════════════ -->
+<div id="scr-psico" class="screen">
+  <div class="top-bar">
+    <button class="btn back" onclick="goHome()">← Inicio</button>
+    <div class="score-bar">
+      <div class="badge pts">⭐ <span id="p-pts">0</span></div>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span id="p-prog-label">Situación 1 de 4</span><span id="p-done">0 respondidas</span></div>
+    <div class="prog-track"><div class="prog-fill" id="p-prog" style="width:0%"></div></div>
+  </div>
+  <div id="psico-body"></div>
+</div>
+
+<!-- ═══════════════ REFERENCE ═══════════════ -->
+<div id="scr-ref" class="screen">
+  <div class="top-bar">
+    <button class="btn back" onclick="goHome()">← Inicio</button>
+    <div class="logo" style="font-size:16px">Referencia Rápida</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'ref-drugs')">Antidepresivos</button>
+    <button class="tab-btn" onclick="switchTab(this,'ref-nt')">Neurotransmisores</button>
+    <button class="tab-btn" onclick="switchTab(this,'ref-euti')">Eutimizantes</button>
+  </div>
+  <div id="ref-drugs"></div>
+  <div id="ref-nt" style="display:none"></div>
+  <div id="ref-euti" style="display:none"></div>
+</div>
+
+<!-- ═══════════════ FINISH ═══════════════ -->
+<div id="scr-finish" class="screen">
+  <div class="finish-center">
+    <span class="trophy">🏆</span>
+    <div class="finish-title">¡Módulo completado!</div>
+    <div class="finish-msg" id="fin-msg"></div>
+    <div class="stat-row" style="max-width:360px;margin:0 auto 2rem">
+      <div class="stat"><span class="sn" id="fin-pts">0</span><span class="sl">Puntos ganados</span></div>
+      <div class="stat"><span class="sn" id="fin-acc">0%</span><span class="sl">Precisión</span></div>
+      <div class="stat"><span class="sn" id="fin-streak">0</span><span class="sl">Racha máx.</span></div>
+      <div class="stat"><span class="sn" id="fin-total">0</span><span class="sl">Total acumulado</span></div>
+    </div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn primary" onclick="goHome()">Volver al inicio</button>
+      <button class="btn" onclick="repeatModule()">Repetir módulo</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const DRUGS = [
+  { abbr:'ADP',   name:'Tricíclicos',              nt:['5-HT','NA','DA','H1','ACh'],
+    mech:'Bloquean recaptación de 5-HT, NA y DA. También bloquean H1 (sedación), receptores muscarínicos ACh (efectos anticolinérgicos) y alfa-1 adrenérgicos (hipotensión).',
+    ex:'Amitriptilina (Tryptanol®), Imipramina, Clomipramina (Anafranil®)',
+    warn:'Efectos anticolinérgicos: boca seca, retención urinaria, visión borrosa. Hipotensión ortostática. Segunda o tercera línea. Útiles en dolor neuropático a dosis bajas.' },
+  { abbr:'ISRS',  name:'Inh. Selectivos Serotonina', nt:['5-HT'],
+    mech:'Bloquean selectivamente el transportador SERT → aumentan serotonina en la hendidura sináptica. No bloquean receptores H1 ni colinérgicos → mejor tolerados.',
+    ex:'Fluoxetina (Fluoxac®, Prozac®), Sertralina (Altruline®, Zoloft®), Escitalopram (Lexapro®), Paroxetina (Paxil®)',
+    warn:'Disfunción sexual (30-40%), náuseas iniciales transitorias. Inicio de efecto: 2-4 semanas. Primera línea en depresión mayor.' },
+  { abbr:'IRSN',  name:'Inh. Serotonina + NA',       nt:['5-HT','NA'],
+    mech:'Bloquean SERT (serotonina) + NET (noradrenalina). Doble acción serotoninérgica y noradrenérgica.',
+    ex:'Venlafaxina (Effexor®), Duloxetina (Cymbalta®), Desvenlafaxina (Pristiq®)',
+    warn:'Indicados en depresión + dolor crónico, fibromialgia, neuropatía diabética, ansiedad generalizada. Venlafaxina: a dosis >150mg suma efecto noradrenérgico.' },
+  { abbr:'IMAO',  name:'Inh. MAO (irreversibles)',   nt:['5-HT','NA','DA'],
+    mech:'Inhiben irreversiblemente MAO-A y MAO-B. La MAO degrada 5-HT, NA y DA. Al inhibirla → acumulación de las 3 monoaminas.',
+    ex:'Fenelzina, Tranilcipromina, Isocarboxazida',
+    warn:'RIESGO: crisis tiramínica (quesos maduros, vino tinto, embutidos curados). Dieta estricta obligatoria. Uso muy restringido en Ecuador.' },
+  { abbr:'RIMA',  name:'Inh. MAO (reversibles)',     nt:['5-HT','NA'],
+    mech:'Inhiben reversiblemente y selectivamente MAO-A. La tiramina puede desplazar al fármaco → sin crisis hipertensiva.',
+    ex:'Moclobemida (Aurorix®)',
+    warn:'Sin dieta estricta. Indicado en fobia social y depresión atípica. Menos dopamina que IMAO (MAO-B no afectada).' },
+  { abbr:'NaSSA', name:'Noradrenérgico y Serotonérgico', nt:['NA','5-HT','H1↓'],
+    mech:'Bloquea autorreceptores alfa-2 presinápticos → libera más NA y 5-HT. Bloquea 5-HT2 y 5-HT3 (↓ efectos GI). Bloquea H1 → sedación potente.',
+    ex:'Mirtazapina (Remeron®)',
+    warn:'Sedación marcada (tomar de noche), ganancia de peso (3-5kg), estimula apetito. Sin disfunción sexual. Inicio rápido en sueño (1ª semana).' },
+  { abbr:'ISRD',  name:'Inh. Recaptación NA y DA',  nt:['NA','DA'],
+    mech:'Inhibe NET (noradrenalina) y DAT (dopamina). Sin acción sobre serotonina.',
+    ex:'Bupropión (Wellbutrin®, Zyban®)',
+    warn:'Contraindicado en epilepsia y bulimia. Sin disfunción sexual. Útil en apatía, anhedonia, TDAH adulto y cesación tabáquica.' },
+];
+
+const NT_INFO = [
+  { nt:'Serotonina (5-HT)', color:'#00C9A7', donde:'Núcleos del rafe (tronco encefálico)',
+    fn:'Regula estado de ánimo, sueño, apetito, memoria y respuesta social. Déficit → depresión, ansiedad, agresividad, insomnio.',
+    rel:'ISRS, IRSN, ADP, IMAO, RIMA, NaSSA' },
+  { nt:'Noradrenalina (NA)', color:'#4DA6FF', donde:'Locus coeruleus',
+    fn:'Controla alerta, energía, atención y respuesta al estrés. Déficit → fatiga crónica, lentitud psicomotriz, pérdida de concentración.',
+    rel:'ADP, IRSN, IMAO, RIMA, NaSSA, ISRD' },
+  { nt:'Dopamina (DA)', color:'#9B8BFF', donde:'Vía mesolímbica y mesocortical',
+    fn:'Sistema de recompensa, motivación, placer e iniciativa motora. Déficit → anhedonia, apatía, desmotivación total.',
+    rel:'ADP, IMAO, ISRD' },
+  { nt:'Histamina (H1)', color:'#FFD166', donde:'Hipotálamo',
+    fn:'Su bloqueo farmacológico provoca sedación (útil en insomnio), somnolencia diurna y aumento del apetito.',
+    rel:'ADP (bloqueo), NaSSA (bloqueo)' },
+  { nt:'Acetilcolina (ACh)', color:'#FF6B6B', donde:'Neuronas colinérgicas del prosencéfalo basal',
+    fn:'Su bloqueo produce efectos anticolinérgicos: boca seca, retención urinaria, visión borrosa, estreñimiento, taquicardia.',
+    rel:'ADP (bloqueo)' },
+  { nt:'GABA', color:'#06D6A0', donde:'Distribuido en todo el SNC',
+    fn:'Principal neurotransmisor inhibitorio. Los eutimizantes anticonvulsivantes potencian su acción para estabilizar el ánimo en bipolar.',
+    rel:'Ácido valproico, Carbamazepina' },
+];
+
+const EUTI_INFO = [
+  { name:'Litio — Carbonato de litio (Carbolit® Ecuador)', nt:['5-HT','DA','NA','Glu'],
+    mech:'Múltiple: inhibe inositol monofosfatasa, regula GSK-3β, activa BDNF y modula indirectamente las 3 monoaminas y el glutamato.',
+    ind:'Trastorno Bipolar I y II. Mantenimiento. Reduce riesgo suicida hasta 60% (Cipriani et al., 2013).',
+    warn:'Ventana terapéutica estrecha: 0.6–1.2 mEq/L. Requiere litiemia, función renal y tiroidea cada 3-6 meses.' },
+  { name:'Ácido valproico (Depakene®, Valcote®)', nt:['GABA','Na+'],
+    mech:'Bloqueo de canales de sodio (Na+) y potenciación GABAérgica. Estabiliza membranas neuronales.',
+    ind:'Fases maníacas, mantenimiento bipolar, epilepsia. Eficaz en ciclos rápidos.',
+    warn:'Hepatotoxicidad, teratogénico (contraindicado en embarazo). Monitoreo hepático.' },
+  { name:'Lamotrigina (Lamictal®)', nt:['Na+','Glu'],
+    mech:'Bloquea canales de sodio voltaje-dependientes → inhibe liberación de glutamato excitatorio.',
+    ind:'Depresión bipolar (segunda línea), mantenimiento bipolar II. Eficaz en fase depresiva.',
+    warn:'Riesgo de síndrome de Stevens-Johnson si dosis se aumenta rápido. Titulación lenta obligatoria.' },
+  { name:'Quetiapina (Seroquel®) — antipsicótico atípico eutimizante', nt:['DA','5-HT'],
+    mech:'Bloqueo D2 (dopamina) + 5-HT2A (serotonina). Efecto sedante fuerte.',
+    ind:'Manía aguda, depresión bipolar, mantenimiento. Aprobado para todas las fases del bipolar.',
+    warn:'Sedación, ganancia de peso, síndrome metabólico. Monitoreo glucémico y lípidos.' },
+];
+
+const TRIVIA = [
+  { q:'¿Cuál es el neurotransmisor PRINCIPALMENTE afectado por los ISRS?',
+    opts:['Dopamina','Noradrenalina','Serotonina (5-HT)','Histamina'], ans:2,
+    tag:'ISRS', exp:'Los ISRS bloquean selectivamente el transportador SERT → ↑ serotonina sináptica. No afectan significativamente dopamina, noradrenalina ni histamina.' },
+  { q:'¿Por qué los antidepresivos tardan 2–4 semanas en hacer efecto si el aumento de serotonina ocurre en horas?',
+    opts:['Se absorben lentamente en el intestino','La neuroplasticidad y síntesis de BDNF tarda semanas','El hígado los procesa muy despacio','Actúan solo durante el sueño'], ans:1,
+    tag:'Mecanismo general', exp:'La hipótesis neurotrófica (Duman et al., 1997): el efecto real requiere sinaptogénesis mediada por BDNF y crecimiento de dendritas, un proceso estructural que tarda semanas.' },
+  { q:'¿Qué característica hace a los RIMA más seguros que los IMAO clásicos?',
+    opts:['Actúan más rápido','No afectan ningún neurotransmisor','La tiramina desplaza al fármaco reversiblemente — sin crisis hipertensiva','Se eliminan más rápido por el riñón'], ans:2,
+    tag:'RIMA vs IMAO', exp:'La reversibilidad es la clave: cuando hay tiramina alimentaria, esta compite y desplaza a la moclobemida del sitio de unión de la MAO, permitiendo su degradación normal.' },
+  { q:'¿Cuál antidepresivo está CONTRAINDICADO en bulimia nerviosa y epilepsia?',
+    opts:['Mirtazapina','Sertralina','Bupropión','Venlafaxina'], ans:2,
+    tag:'ISRD', exp:'El bupropión reduce el umbral convulsivante. En bulimia, los desequilibrios electrolíticos (hipopotasemia) bajan aún más ese umbral, haciendo la combinación muy peligrosa.' },
+  { q:'¿Qué neurotransmisor está principalmente implicado en la ANHEDONIA (incapacidad de sentir placer)?',
+    opts:['Serotonina','Histamina','Acetilcolina','Dopamina'], ans:3,
+    tag:'Neurotransmisores', exp:'La dopamina regula el sistema mesolímbico de recompensa. Su déficit → anhedonia, apatía y pérdida de motivación. Los ISRS solos pueden no resolver este síntoma si el componente dopaminérgico está bajo.' },
+  { q:'¿Cuál antidepresivo es de primera línea para depresión mayor + dolor neuropático diabético?',
+    opts:['ISRS — Fluoxetina','ISRD — Bupropión','IRSN — Duloxetina','NaSSA — Mirtazapina'], ans:2,
+    tag:'IRSN', exp:'La duloxetina (IRSN) tiene indicación aprobada para depresión mayor, ansiedad generalizada, fibromialgia Y neuropatía diabética dolorosa — trata simultáneamente la depresión y el dolor.' },
+  { q:'¿Qué ventaja clínica PRINCIPAL ofrece el bupropión sobre los ISRS?',
+    opts:['Es más económico','No causa disfunción sexual','Actúa en 2-3 días','Aumenta más la serotonina'], ans:1,
+    tag:'ISRD vs ISRS', exp:'El bupropión no tiene acción serotoninérgica → sin disfunción sexual (la cual ocurre en 30-40% de pacientes con ISRS y es una causa silenciosa frecuente de abandono del tratamiento).' },
+  { q:'¿Cuál es el mecanismo único de la mirtazapina (NaSSA)?',
+    opts:['Bloquea el transportador SERT directamente','Bloquea autorreceptores alfa-2 → libera más NA y 5-HT','Inhibe la enzima MAO de forma reversible','Bloquea solo la recaptación de dopamina'], ans:1,
+    tag:'NaSSA', exp:'La mirtazapina NO bloquea la recaptación sino que bloquea los autorreceptores alfa-2 presinápticos que normalmente inhiben la liberación de NA y 5-HT → aumenta ambos neurotransmisores indirectamente.' },
+  { q:'¿Qué porcentaje de personas con depresión en Ecuador NO recibe tratamiento adecuado?',
+    opts:['20%','35%','50%','70%'], ans:2,
+    tag:'Epidemiología Ecuador', exp:'El 50% (OMS, 2021). En Ecuador hay ~0.3 psiquiatras por 100.000 hab. (estándar OMS: 1 por 10.000), por lo que el psicólogo es frecuentemente el primer y único punto de acceso especializado.' },
+  { q:'¿Por qué NO se puede dar un antidepresivo solo a un paciente con Trastorno Bipolar?',
+    opts:['No funcionan en bipolares','Riesgo de viraje maníaco sin cobertura eutimizante (20-40% de casos)','Son demasiado caros','Solo se usan en depresión unipolar por ley'], ans:1,
+    tag:'Trastorno Bipolar', exp:'Sin estabilizador del ánimo (litio, valproato, lamotrigina), el antidepresivo puede desencadenar un viraje a manía o hipomanía. El eutimizante siempre va PRIMERO en bipolar (Angst et al., 2005).' },
+  { q:'¿Cuál fármaco ecuatoriano (cuadro básico MSP) se usa a dosis bajas para DOLOR NEUROPÁTICO aunque sea un "antidepresivo"?',
+    opts:['Fluoxetina','Amitriptilina','Moclobemida','Bupropión'], ans:1,
+    tag:'ADP — Ecuador', exp:'La amitriptilina (Tryptanol® / genérico MSP) a dosis de 10-25mg tiene efecto analgésico en dolor neuropático. La dosis antidepresiva sería 75-150mg — distintos umbrales para distintos efectos.' },
+  { q:'¿Cuál es la DIFERENCIA PRINCIPAL entre un antidepresivo y un eutimizante?',
+    opts:['El precio','Los eutimizantes son más modernos','Los eutimizantes previenen TANTO la manía COMO la depresión en bipolar','Los antidepresivos siempre se toman de noche'], ans:2,
+    tag:'Eutimizantes', exp:'Los eutimizantes (litio, valproato, lamotrigina, quetiapina) estabilizan el ánimo en bipolar previniendo AMBOS polos. Un antidepresivo solo eleva el ánimo pero puede disparar un episodio maníaco.' },
+];
+
+const CASES = [
+  { name:'Valentina, 34 años', city:'Guayaquil', meta:'Profesora de escuela pública · Sin antecedentes bipolares',
+    sym:'Tristeza persistente 8 semanas · Insomnio de mantenimiento · Fatiga extrema · Llora sin causa aparente · Deja de cocinar para sus hijos · Refiere "no sentir nada" · Niega episodios maníacos · Sin ideación suicida activa.',
+    dx:'Episodio Depresivo Mayor moderado (F32.1)',
+    correct:'ISRS',
+    why:'Los ISRS son primera línea en depresión mayor moderada sin antecedentes bipolares ni comorbilidades médicas. La sertralina tiene el mejor perfil de seguridad-eficacia según el meta-análisis de Cipriani et al. (2018) en The Lancet. Es accesible en el sistema público MSP Ecuador.',
+    wrong:{ IRSN:'Válido como segunda línea si ISRS falla, pero no es primera elección sin comorbilidades médicas activas.', NaSSA:'La mirtazapina podría ayudar con el insomnio, pero la ganancia de peso y sedación diurna no son ideales como primera línea en una profesora con actividad diurna.', ADP:'Efectivos pero perfil de efectos secundarios anticolinérgicos y riesgo cardíaco los hace segunda o tercera línea.', ISRD:'No indicado como primera línea en depresión mayor clásica sin apatía o anhedonia predominante.', IMAO:'Uso muy restringido y complejo. No indicado como primera línea en ningún contexto actual.', RIMA:'Indicado en fobia social y depresión atípica. No es primera línea en depresión mayor moderada.' },
+    psico_q:'¿Cómo le explicarías a Valentina qué hace la sertralina en su cerebro y por qué tarda 2-4 semanas en hacer efecto?' },
+  { name:'Rodrigo, 28 años', city:'Quito', meta:'Diseñador freelance · Hospitalización previa por intento autolítico hace 2 años',
+    sym:'Ánimo bajo · Hipersomnia 12h/día · Apatía severa · No puede trabajar · Hace 6 meses: 3 semanas sin dormir >4h, proyectos impulsivos, gastó todos sus ahorros, grandiosidad marcada · Sin diagnóstico formal previo.',
+    dx:'Trastorno Bipolar I, episodio depresivo actual (F31.3)',
+    correct:'Eutimizante',
+    why:'En Trastorno Bipolar NUNCA se prescribe antidepresivo solo. Primero el estabilizador (litio / lamotrigina). Un antidepresivo sin cobertura puede producir viraje maníaco en 20-40% de los casos (Angst et al., 2005). El litio también reduce el riesgo suicida hasta un 60%.',
+    wrong:{ ISRS:'PELIGROSO sin estabilizador. Riesgo real de viraje a manía. Requiere cobertura con litio o lamotrigina primero.', IRSN:'Mismo riesgo de viraje. Ningún antidepresivo debe darse solo en bipolar confirmado.', NaSSA:'Igualmente peligroso sin estabilizador en bipolar I.', ADP:'Mayor riesgo de viraje que los ISRS. Contraindicado sin estabilizador.', ISRD:'Menor riesgo de viraje que los ISRS pero igual requiere cobertura eutimizante. No como primera intervención.', IMAO:'Absolutamente contraindicado sin estabilizador y en contexto de ideación suicida previa.' },
+    psico_q:'¿Cómo le explicarías a Rodrigo por qué necesita primero un estabilizador y qué puede ocurrir si toma solo un antidepresivo?' },
+  { name:'Carmen, 52 años', city:'Portoviejo', meta:'Ama de casa · Diabetes tipo 2 en tratamiento con metformina + fibromialgia reciente',
+    sym:'Depresión moderada 3 meses · Dolor crónico generalizado 6/10 · Fatiga intensa · Dificultad para concentrarse · Sin episodios maníacos · Sin ideación suicida.',
+    dx:'Episodio Depresivo Mayor moderado + fibromialgia (F32.1 + M79.7)',
+    correct:'IRSN',
+    why:'La duloxetina (IRSN) tiene indicación aprobada para depresión mayor, fibromialgia Y neuropatía diabética dolorosa. Al actuar sobre NA en las vías descendentes inhibitorias del dolor, trata simultáneamente la depresión y el dolor crónico. Un ISRS solo no cubriría el componente analgésico.',
+    wrong:{ ISRS:'Solo cubre la depresión. No tiene efecto analgésico significativo sobre la fibromialgia ni la neuropatía diabética.', NaSSA:'Ayudaría con insomnio y depresión pero no tiene efecto sobre el dolor neuropático o fibromialgia.', ADP:'La amitriptilina a dosis bajas tiene efecto analgésico, pero su perfil anticolinérgico y metabólico es problemático en paciente diabética.', ISRD:'El bupropión no tiene efecto sobre dolor crónico ni fibromialgia.', IMAO:'No indicado como primera línea. Múltiples interacciones posibles con metformina y otros fármacos.', RIMA:'Sin efecto analgésico demostrado en fibromialgia o neuropatía diabética.' },
+    psico_q:'¿Cómo le explicarías a Carmen que la duloxetina puede ayudar tanto con su ánimo como con su dolor?' },
+  { name:'Luis, 67 años', city:'Cuenca', meta:'Jubilado · Vive solo · En tratamiento con digoxina y warfarina por cardiopatía',
+    sym:'Depresión leve con insomnio severo · Pérdida de apetito (bajó 6kg en 2 meses) · Aislamiento social · Sin antecedentes bipolares · Sin ideación suicida.',
+    dx:'Episodio Depresivo Mayor leve con insomnio severo (F32.0)',
+    correct:'NaSSA',
+    why:'La mirtazapina es ideal: inicio de acción rápido en el sueño (primera semana), estimula el apetito (crucial dado su pérdida de 6kg), no tiene efectos anticolinérgicos relevantes y tiene menos interacciones peligrosas con digoxina/warfarina que los tricíclicos.',
+    wrong:{ ISRS:'No tienen efecto sedante ni estimulante del apetito. Pueden causar náuseas que empeorarían su estado nutricional.', ADP:'Interacciones peligrosas con digoxina y warfarina. Riesgo cardíaco significativo en adulto mayor con cardiopatía.', IRSN:'Puede aumentar la presión arterial — riesgo adicional en paciente con medicación cardíaca. No estimula apetito.', ISRD:'No tiene efecto sobre insomnio ni apetito. No es el perfil indicado para este caso.', IMAO:'Múltiples interacciones con medicación cardíaca. Absolutamente contraindicado en este contexto.', RIMA:'Sin efecto sedante ni estimulante del apetito. No resuelve las necesidades prioritarias de este paciente.' },
+    psico_q:'¿Cómo le explicarías a Luis, adulto mayor con desconfianza hacia los fármacos, por qué la mirtazapina puede ayudarle con el sueño y el apetito?' },
+  { name:'Andrés, 31 años', city:'Guayaquil', meta:'Programador · En tratamiento con sertralina 50mg hace 8 semanas',
+    sym:'Respuesta parcial a sertralina: el ánimo mejoró pero persiste anhedonia severa · Apatía · Hipersomnia · Desmotivación total · Subió 3kg · Disfunción sexual desde el inicio del tratamiento · No fuma.',
+    dx:'Respuesta parcial a ISRS · Síntomas dopaminérgicos residuales',
+    correct:'ISRD',
+    why:'El bupropión actúa sobre DA y NA — exactamente los sistemas que la sertralina no cubre. Mejorará la anhedonia y apatía (dopamina), no agravará la disfunción sexual (sin acción serotoninérgica) y puede reducir el peso. Se puede combinar con sertralina de forma segura.',
+    wrong:{ NaSSA:'Agravarían el aumento de peso y no resolverían la disfunción sexual. El perfil sedante tampoco es ideal.', IRSN:'Agrega NA (útil) pero la disfunción sexual puede persistir o empeorar por el componente serotoninérgico añadido.', ADP:'Amplía el perfil de efectos secundarios. Agravaría disfunción sexual y aumento de peso.', IMAO:'Combinación con sertralina activa es PELIGROSA — riesgo real de síndrome serotoninérgico potencialmente fatal.', RIMA:'Riesgo de síndrome serotoninérgico si se combina con sertralina sin período de washout adecuado.', Eutimizante:'No indicado. Andrés no tiene diagnóstico ni historia de trastorno bipolar.' },
+    psico_q:'¿Cómo le explicarías a Andrés por qué agregar bupropión puede ayudar con lo que la sertralina sola no resolvió?' },
+];
+
+const PSICO_QS = [
+  { drug:'ISRS — Fluoxetina', tag:'Miedo a la adicción',
+    scenario:'Martina, 28 años, acaba de recibir su primera prescripción de fluoxetina 20mg. Llega a tu consulta y te dice: "El médico me recetó esto pero yo no quiero volverme adicta ni depender de pastillas para siempre. ¿Esto cambia mi personalidad?"',
+    question:'¿Cómo le explicarías a Martina qué hace la fluoxetina en su cerebro, por qué no genera adicción y qué puede esperar en las primeras semanas?',
+    keys:['Los ISRS no generan adicción ni tolerancia como las drogas de abuso','Restauran el equilibrio de serotonina, no crean una química artificial o una "felicidad falsa"','En las primeras 1-2 semanas pueden aparecer náuseas leves — es temporal y manejable','El efecto terapéutico se siente a las 2-4 semanas, no de inmediato','No cambiarán su personalidad — le ayudarán a ser quien ella es cuando está bien'],
+    score:'Se valoran: uso de lenguaje accesible (sin tecnicismos), validación emocional del miedo sin minimizarlo, información sobre el mecanismo sin alarmar, expectativas realistas del proceso (especialmente la latencia), y apertura para continuar la conversación.' },
+  { drug:'Eutimizante — Litio (Carbolit®)', tag:'Abandono del tratamiento bipolar',
+    scenario:'Don Roberto, 71 años, toma litio desde hace 1 año por Trastorno Bipolar I. Llega contento diciéndote: "Me siento muy bien hace 6 meses. Creo que ya estoy curado y voy a dejar las pastillas porque me molesta tener que ir cada 3 meses a hacerme análisis de sangre."',
+    question:'¿Cómo le explicarías a Don Roberto por qué es importante mantener el litio aunque se sienta bien, y qué podría ocurrir si lo suspende abruptamente?',
+    keys:['Sentirse bien ES el efecto del litio — la estabilidad ES el tratamiento, no la señal de curación','Suspender abruptamente puede desencadenar un episodio maníaco o depresivo grave','El Trastorno Bipolar es crónico como la diabetes — el litio es mantenimiento, no cura','Los análisis son controles de seguridad para que él esté protegido, no señal de peligro','Cualquier decisión de cambio debe hacerse con el psiquiatra, nunca solo'],
+    score:'Se valoran: analogías comprensibles (diabetes/insulina), validar su buena evolución como logro del tratamiento (no minimizarlo), honestidad sobre los riesgos reales de la discontinuación, respeto a su autonomía con redirección al psiquiatra.' },
+  { drug:'ISRS — Disfunción sexual como efecto adverso', tag:'Efecto secundario: disfunción sexual',
+    scenario:'Lucía, 24 años, toma sertralina 50mg hace 6 semanas. Viene diciendo: "Desde que tomo esto no puedo llegar al orgasmo y mi pareja cree que ya no lo quiero. No le dije nada al médico porque me da vergüenza. Prefiero dejar el medicamento antes de seguir así."',
+    question:'¿Cómo abordarías este efecto secundario con Lucía, qué información le darías sobre su causa farmacológica y qué alternativas existirían?',
+    keys:['La disfunción sexual por ISRS ocurre en el 30-40% de pacientes — es un efecto conocido, esperado y documentado','No es culpa de ella ni de su relación — es completamente farmacológico','Opciones reales: reducir dosis, cambiar a bupropión (sin efecto sexual), añadir bupropión, o esperar si es leve','Es fundamental hablar con el médico — nunca suspender sola el medicamento','Validar el impacto en su vida de pareja como algo serio que merece atención clínica, no vergüenza'],
+    score:'Se valoran: normalización sin minimización del impacto, validación del efecto en la relación de pareja como algo real y relevante, información clara sobre la causa farmacológica, propuesta de alternativas concretas, y facilitar la comunicación médico-paciente.' },
+  { drug:'ADP — Amitriptilina (dosis analgésica)', tag:'Miedo a los "tricíclicos peligrosos"',
+    scenario:'Pedro, 45 años de Manta, toma amitriptilina 25mg para dolor neuropático crónico. Llega alarmado porque leyó en internet que los tricíclicos "son los más peligrosos" y que "pueden matar al corazón". Quiere suspender inmediatamente.',
+    question:'¿Cómo le explicarías a Pedro para qué está tomando amitriptilina en su caso específico, qué significa la dosis que toma, y cómo contextualizar los riesgos que leyó?',
+    keys:['La amitriptilina a 25mg es dosis ANALGÉSICA, no antidepresiva (la dosis antidepresiva es 75-150mg) — son umbrales completamente distintos','Los riesgos cardíacos graves se dan a dosis altas o en sobredosis — no a su dosis analgésica','Para dolor neuropático es de primera elección según todas las guías internacionales','Suspender abruptamente puede reiniciar el dolor con intensidad — debe hacerse gradualmente con el médico','Contextualizar la información de internet: no toda la información aplica a su situación, dosis y contexto específicos'],
+    score:'Se valoran: distinción clara entre dosis analgésica y dosis antidepresiva, validación del miedo sin invalidarlo, contextualización honesta del riesgo real en su dosis, evitar suspensión abrupta, y psicoeducación sobre el uso crítico de información digital médica.' },
+];
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+const S = {
+  totalPts: 0, streak: 0, maxStreak: 0,
+  trivDone: 0, casesDone: 0, psicoDone: 0,
+  trivCorrect: 0, casesCorrect: 0,
+  modPts: 0, modCorrect: 0, modTotal: 0,
+  curModule: null, curIdx: 0,
+  timerInterval: null, timerVal: 30,
+  caseAnswered: false, selDrug: null,
+  psicoAnswered: {},
+};
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  if (S.timerInterval) { clearInterval(S.timerInterval); S.timerInterval = null; }
+  updateHome();
+  showScreen('scr-home');
+}
+
+function updateHome() {
+  document.getElementById('total-pts').textContent = S.totalPts;
+  document.getElementById('streak-n').textContent = S.streak;
+  document.getElementById('lb-pts').textContent = S.totalPts + ' pts';
+  const t = Math.min(S.trivDone, 12);
+  const c = Math.min(S.casesDone, 5);
+  const p = Math.min(S.psicoDone, 4);
+  document.getElementById('st-trivia').textContent = t + '/12';
+  document.getElementById('st-cases').textContent = c + '/5';
+  document.getElementById('st-psico').textContent = p + '/4';
+  document.getElementById('cnt-trivia').textContent = t + '/12';
+  document.getElementById('cnt-cases').textContent = c + '/5';
+  document.getElementById('cnt-psico').textContent = p + '/4';
+  const pct = Math.round(((t + c + p) / 21) * 100);
+  document.getElementById('st-pct').textContent = pct + '%';
+}
+
+function addPts(n) {
+  S.totalPts += n;
+  S.modPts += n;
+  document.getElementById('total-pts').textContent = S.totalPts;
+  document.getElementById('lb-pts').textContent = S.totalPts + ' pts';
+  const pop = document.createElement('div');
+  pop.className = 'pts-pop';
+  pop.textContent = '+' + n + ' pts';
+  document.body.appendChild(pop);
+  setTimeout(() => { pop.style.opacity = '0'; setTimeout(() => pop.remove(), 500); }, 900);
+}
+
+/* ═══════════════════════════════════════════════
+   TRIVIA MODULE
+═══════════════════════════════════════════════ */
+function startModule(mod) {
+  S.curModule = mod;
+  S.curIdx = 0;
+  S.modPts = 0; S.modCorrect = 0; S.caseAnswered = false; S.selDrug = null;
+  if (mod === 'trivia') {
+    S.modTotal = TRIVIA.length;
+    showScreen('scr-trivia');
+    renderTrivia();
+  } else if (mod === 'cases') {
+    S.modTotal = CASES.length;
+    showScreen('scr-cases');
+    renderCase();
+  } else if (mod === 'psico') {
+    S.modTotal = PSICO_QS.length;
+    showScreen('scr-psico');
+    renderPsico();
+  }
+}
+
+function renderTrivia() {
+  if (S.curIdx >= TRIVIA.length) { finishModule(); return; }
+  const q = TRIVIA[S.curIdx];
+  const pct = (S.curIdx / TRIVIA.length) * 100;
+  document.getElementById('t-prog').style.width = pct + '%';
+  document.getElementById('t-prog-label').textContent = 'Pregunta ' + (S.curIdx + 1) + ' de ' + TRIVIA.length;
+  document.getElementById('t-correct').textContent = S.trivCorrect + ' correctas';
+  document.getElementById('t-pts').textContent = S.modPts;
+
+  // Timer
+  if (S.timerInterval) clearInterval(S.timerInterval);
+  S.timerVal = 30;
+  const timerEl = document.getElementById('t-timer');
+  timerEl.textContent = '⏱ 30s';
+  timerEl.className = 'timer-badge';
+  S.timerInterval = setInterval(() => {
+    S.timerVal--;
+    timerEl.textContent = '⏱ ' + S.timerVal + 's';
+    if (S.timerVal <= 10) timerEl.className = 'timer-badge warn';
+    if (S.timerVal <= 0) {
+      clearInterval(S.timerInterval);
+      S.streak = 0; document.getElementById('streak-n').textContent = 0;
+      const allBtns = document.querySelectorAll('.opt-btn');
+      allBtns.forEach((b, i) => { b.disabled = true; if (i === q.ans) b.classList.add('correct'); });
+      const fb = document.createElement('div');
+      fb.className = 'feedback bad';
+      fb.innerHTML = '<strong>⏰ Tiempo agotado.</strong> ' + q.exp;
+      document.getElementById('trivia-body').querySelector('.q-card').appendChild(fb);
+      setTimeout(() => { S.curIdx++; renderTrivia(); }, 3500);
+    }
+  }, 1000);
+
+  const optsHtml = q.opts.map((o, i) =>
+    `<button class="opt-btn" onclick="answerTrivia(${i})">${o}</button>`
+  ).join('');
+
+  document.getElementById('trivia-body').innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="tag">${q.tag}</span>
+        <span class="tag blue">Pregunta ${S.curIdx + 1}</span>
+        <span class="timer-badge" id="t-timer">⏱ 30s</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${optsHtml}</div>
+    </div>`;
+  // re-attach timer ref
+  const newTimer = document.getElementById('trivia-body').querySelector('.timer-badge');
+  if (newTimer) {
+    newTimer.id = 't-timer';
+  }
+}
+
+function answerTrivia(idx) {
+  if (S.timerInterval) clearInterval(S.timerInterval);
+  const q = TRIVIA[S.curIdx];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const correct = idx === q.ans;
+  btns[idx].classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) btns[q.ans].classList.add('correct');
+
+  let pts = 0;
+  if (correct) {
+    pts = Math.max(15, S.timerVal * 3 + 5);
+    if (S.streak >= 2) pts += S.streak * 5;
+    S.streak++;
+    if (S.streak > S.maxStreak) S.maxStreak = S.streak;
+    S.trivCorrect++; S.modCorrect++;
+    addPts(pts);
+  } else {
+    S.streak = 0;
+  }
+  document.getElementById('streak-n').textContent = S.streak;
+  document.getElementById('t-pts').textContent = S.modPts;
+  S.trivDone = Math.max(S.trivDone, S.curIdx + 1);
+
+  const fb = document.createElement('div');
+  fb.className = 'feedback ' + (correct ? 'ok' : 'bad');
+  fb.innerHTML = `<strong>${correct ? '✓ Correcto! +' + pts + ' pts' + (S.streak > 1 ? ' · Racha x' + S.streak : '') : '✗ Incorrecto.'}</strong>${q.exp}`;
+  document.querySelector('.q-card').appendChild(fb);
+  setTimeout(() => { S.curIdx++; renderTrivia(); }, 3400);
+}
+
+/* ═══════════════════════════════════════════════
+   CASES MODULE
+═══════════════════════════════════════════════ */
+function renderCase() {
+  S.caseAnswered = false; S.selDrug = null;
+  if (S.curIdx >= CASES.length) { finishModule(); return; }
+  const c = CASES[S.curIdx];
+  const pct = (S.curIdx / CASES.length) * 100;
+  document.getElementById('c-prog').style.width = pct + '%';
+  document.getElementById('c-prog-label').textContent = 'Caso ' + (S.curIdx + 1) + ' de ' + CASES.length;
+  document.getElementById('c-correct').textContent = S.casesCorrect + ' correctos';
+  document.getElementById('c-pts').textContent = S.modPts;
+
+  const drugGrid = DRUGS.map(d =>
+    `<div class="drug-opt" id="dopt-${d.abbr}" onclick="selectDrug('${d.abbr}')">
+      <span class="d-abbr">${d.abbr}</span>
+      <span class="d-full">${d.name}</span>
+    </div>`
+  ).join('') +
+  `<div class="drug-opt" id="dopt-Eutimizante" onclick="selectDrug('Eutimizante')">
+    <span class="d-abbr">Eutimiz.</span>
+    <span class="d-full">Estabilizador del ánimo</span>
+  </div>`;
+
+  document.getElementById('cases-body').innerHTML = `
+    <div class="case-banner">
+      <div class="case-name">👤 ${c.name} · ${c.city}</div>
+      <div class="case-meta">${c.meta}</div>
+      <div class="case-sym">${c.sym}</div>
+      <div class="case-dx"><strong>Diagnóstico de trabajo:</strong> ${c.dx}</div>
+    </div>
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="tag blue">Caso ${S.curIdx + 1} de ${CASES.length}</span>
+        <span class="tag">¿Cuál es el antidepresivo más apropiado?</span>
+      </div>
+      <div class="drug-grid">${drugGrid}</div>
+      <div id="confirm-row" class="btn-row"></div>
+      <div id="case-fb"></div>
+      <div id="case-psico-section" style="display:none"></div>
+      <div id="case-next" style="display:none">
+        <div class="btn-row" style="margin-top:1rem">
+          <button class="btn primary" onclick="nextCase()">Siguiente caso →</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function selectDrug(abbr) {
+  if (S.caseAnswered) return;
+  S.selDrug = abbr;
+  document.querySelectorAll('.drug-opt').forEach(d => d.classList.remove('selected'));
+  const el = document.getElementById('dopt-' + abbr);
+  if (el) el.classList.add('selected');
+  const cr = document.getElementById('confirm-row');
+  cr.innerHTML = `<button class="btn primary" onclick="confirmDrug()">Confirmar elección ✓</button>`;
+}
+
+function confirmDrug() {
+  if (!S.selDrug || S.caseAnswered) return;
+  S.caseAnswered = true;
+  const c = CASES[S.curIdx];
+  const correct = S.selDrug === c.correct;
+  document.querySelectorAll('.drug-opt').forEach(d => { d.style.pointerEvents = 'none'; });
+  const selEl = document.getElementById('dopt-' + S.selDrug);
+  const corEl = document.getElementById('dopt-' + c.correct);
+  if (selEl) selEl.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct && corEl) corEl.classList.add('correct');
+  document.getElementById('confirm-row').innerHTML = '';
+
+  let pts = 0;
+  if (correct) { pts = 40; S.casesCorrect++; S.modCorrect++; addPts(pts); }
+  document.getElementById('c-pts').textContent = S.modPts;
+  S.casesDone = Math.max(S.casesDone, S.curIdx + 1);
+
+  let wrongNote = '';
+  if (!correct && c.wrong[S.selDrug]) {
+    wrongNote = `<br><em style="font-size:12.5px;opacity:0.8">Sobre tu elección (${S.selDrug}): ${c.wrong[S.selDrug]}</em>`;
+  }
+  const fb = document.getElementById('case-fb');
+  fb.innerHTML = `<div class="feedback ${correct ? 'ok' : 'bad'}"><strong>${correct ? '✓ Correcto! +40 pts' : '✗ No es la mejor opción.'}</strong>${c.why}${wrongNote}</div>`;
+
+  // Psicoeducación follow-up
+  const ps = document.getElementById('case-psico-section');
+  ps.style.display = 'block';
+  ps.innerHTML = `
+    <div class="psico-box" style="margin-top:1rem">
+      <div class="psico-title">💬 Psicoeducación al paciente (+15 pts)</div>
+      <div class="psico-q">${c.psico_q}</div>
+      <div class="ta-wrap">
+        <span class="ta-label">Tu respuesta (escribe lo que le dirías al paciente):</span>
+        <textarea id="cp-ta" placeholder="Usa lenguaje accesible, valida las emociones del paciente y proporciona información clara y honesta..."></textarea>
+        <div class="ta-hint">Mínimo 30 palabras para obtener los puntos.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="submitCasePsico()">Registrar respuesta ↗</button>
+        <button class="btn" onclick="skipCasePsico()">Omitir</button>
+      </div>
+    </div>`;
+}
+
+function submitCasePsico() {
+  const ta = document.getElementById('cp-ta');
+  const val = ta ? ta.value.trim() : '';
+  const words = val.split(/\s+/).filter(w => w.length > 0).length;
+  if (words < 30) { alert('Por favor escribe al menos 30 palabras para registrar tu respuesta.'); return; }
+  const pts = 15 + Math.min(words, 20);
+  addPts(pts);
+  document.getElementById('c-pts').textContent = S.modPts;
+  const ps = document.getElementById('case-psico-section');
+  ps.innerHTML = `<div class="feedback info" style="margin-top:1rem"><strong>✓ Respuesta registrada (+${pts} pts).</strong> Tu perspectiva fue guardada. La psicoeducación efectiva usa lenguaje accesible, valida emociones y establece expectativas realistas.</div>`;
+  document.getElementById('case-next').style.display = 'block';
+}
+
+function skipCasePsico() {
+  document.getElementById('case-psico-section').style.display = 'none';
+  document.getElementById('case-next').style.display = 'block';
+}
+
+function nextCase() {
+  S.curIdx++;
+  renderCase();
+}
+
+/* ═══════════════════════════════════════════════
+   PSICO MODULE
+═══════════════════════════════════════════════ */
+function renderPsico() {
+  if (S.curIdx >= PSICO_QS.length) { finishModule(); return; }
+  const q = PSICO_QS[S.curIdx];
+  const pct = (S.curIdx / PSICO_QS.length) * 100;
+  document.getElementById('p-prog').style.width = pct + '%';
+  document.getElementById('p-prog-label').textContent = 'Situación ' + (S.curIdx + 1) + ' de ' + PSICO_QS.length;
+  document.getElementById('p-done').textContent = S.psicoDone + ' respondidas';
+  document.getElementById('p-pts').textContent = S.modPts;
+
+  const keysHtml = q.keys.map(k => `<li>${k}</li>`).join('');
+
+  document.getElementById('psico-body').innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="tag" style="background:rgba(155,139,255,0.1);border-color:rgba(155,139,255,0.3);color:#9B8BFF">${q.drug}</span>
+        <span class="tag gold">${q.tag}</span>
+      </div>
+      <div class="scenario-box">${q.scenario}</div>
+      <div style="font-size:15px;font-weight:600;color:var(--white);margin-bottom:1rem;line-height:1.5">${q.question}</div>
+      <div class="psico-box">
+        <div class="psico-title">💡 Puntos clave a incluir en tu respuesta</div>
+        <ul class="key-list">${keysHtml}</ul>
+      </div>
+      <div class="ta-wrap">
+        <span class="ta-label">Tu respuesta al paciente (+20 pts base · +pts por extensión)</span>
+        <textarea id="psico-ta-${S.curIdx}" placeholder="Escribe exactamente lo que le dirías a este paciente. Usa lenguaje cotidiano, valida sus emociones y proporciona información clara..." style="min-height:120px"></textarea>
+        <div class="ta-hint">Criterio de calificación: ${q.score}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="submitPsico(${S.curIdx})">Enviar respuesta ↗</button>
+      </div>
+      <div id="psico-fb-${S.curIdx}"></div>
+    </div>`;
+}
+
+function submitPsico(idx) {
+  const ta = document.getElementById('psico-ta-' + idx);
+  const val = ta ? ta.value.trim() : '';
+  const words = val.split(/\s+/).filter(w => w.length > 0).length;
+  if (words < 40) { alert('Por favor escribe al menos 40 palabras para registrar tu respuesta.'); return; }
+  S.psicoAnswered[idx] = val;
+  const pts = 20 + Math.min(words * 2, 40);
+  addPts(pts);
+  document.getElementById('p-pts').textContent = S.modPts;
+  S.psicoDone = Math.max(S.psicoDone, idx + 1);
+  S.modCorrect++;
+  if (ta) ta.disabled = true;
+
+  const fb = document.getElementById('psico-fb-' + idx);
+  if (fb) {
+    fb.innerHTML = `
+      <div class="feedback ok" style="margin-top:1rem"><strong>✓ Respuesta registrada (+${pts} pts).</strong> Tu respuesta fue guardada. Recuerda: la psicoeducación efectiva incluye validación emocional, lenguaje accesible (sin jerga técnica), información honesta sobre el proceso y apertura al diálogo.</div>
+      <div class="btn-row" style="margin-top:0.75rem">
+        <button class="btn primary" onclick="nextPsico()">Siguiente situación →</button>
+      </div>`;
+  }
+}
+
+function nextPsico() {
+  S.curIdx++;
+  renderPsico();
+}
+
+/* ═══════════════════════════════════════════════
+   FINISH
+═══════════════════════════════════════════════ */
+function finishModule() {
+  if (S.timerInterval) { clearInterval(S.timerInterval); S.timerInterval = null; }
+  const msgs = {
+    trivia: `Completaste los 12 ítems de trivia. ${S.modCorrect} de ${S.modTotal} respuestas correctas.`,
+    cases:  `Completaste los ${CASES.length} casos clínicos ecuatorianos. ${S.casesCorrect} de ${CASES.length} diagnósticos farmacológicos correctos.`,
+    psico:  `Completaste las ${PSICO_QS.length} situaciones de psicoeducación. ${Object.keys(S.psicoAnswered).length} de ${PSICO_QS.length} respondidas.`,
+  };
+  document.getElementById('fin-msg').textContent = msgs[S.curModule] || '';
+  document.getElementById('fin-pts').textContent = S.modPts;
+  const pct = S.modTotal > 0 ? Math.round((S.modCorrect / S.modTotal) * 100) : 0;
+  document.getElementById('fin-acc').textContent = pct + '%';
+  document.getElementById('fin-streak').textContent = S.maxStreak;
+  document.getElementById('fin-total').textContent = S.totalPts;
+  updateHome();
+  showScreen('scr-finish');
+}
+
+function repeatModule() {
+  const mod = S.curModule;
+  S.curIdx = 0; S.modPts = 0; S.modCorrect = 0;
+  if (mod === 'trivia') { S.trivCorrect = 0; S.trivDone = 0; }
+  if (mod === 'cases')  { S.casesCorrect = 0; S.casesDone = 0; }
+  if (mod === 'psico')  { S.psicoAnswered = {}; S.psicoDone = 0; }
+  startModule(mod);
+}
+
+/* ═══════════════════════════════════════════════
+   REFERENCE
+═══════════════════════════════════════════════ */
+function buildRef() {
+  document.getElementById('ref-drugs').innerHTML = DRUGS.map(d => `
+    <div class="ref-card">
+      <div class="ref-name">${d.abbr} — ${d.name}</div>
+      <div class="nt-chips">${d.nt.map(n => `<span class="nt-chip">${n}</span>`).join('')}</div>
+      <button class="collapse-toggle" onclick="toggleCollapse(this)">▸ Ver mecanismo y fármacos</button>
+      <div class="collapse-body">
+        <div class="ref-detail"><strong>Mecanismo:</strong> ${d.mech}</div>
+        <div class="ref-detail"><strong>Fármacos Ecuador:</strong> ${d.ex}</div>
+        <div class="ref-detail"><strong>Clínica:</strong> ${d.warn}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('ref-nt').innerHTML = NT_INFO.map(n => `
+    <div class="ref-card">
+      <div class="ref-name" style="color:${n.color}">${n.nt}</div>
+      <div class="ref-detail"><strong>Función:</strong> ${n.fn}</div>
+      <div class="ref-detail"><strong>Origen:</strong> ${n.donde}</div>
+      <div class="ref-detail"><strong>Relacionado con:</strong> ${n.rel}</div>
+    </div>`).join('');
+
+  document.getElementById('ref-euti').innerHTML = EUTI_INFO.map(e => `
+    <div class="ref-card">
+      <div class="ref-name">${e.name}</div>
+      <div class="nt-chips">${e.nt.map(n => `<span class="nt-chip">${n}</span>`).join('')}</div>
+      <button class="collapse-toggle" onclick="toggleCollapse(this)">▸ Ver mecanismo e indicaciones</button>
+      <div class="collapse-body">
+        <div class="ref-detail"><strong>Mecanismo:</strong> ${e.mech}</div>
+        <div class="ref-detail"><strong>Indicaciones:</strong> ${e.ind}</div>
+        <div class="ref-detail"><strong>Consideraciones:</strong> ${e.warn}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleCollapse(btn) {
+  const body = btn.nextElementSibling;
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  btn.textContent = (open ? '▸' : '▾') + ' ' + (open ? 'Ver mecanismo y fármacos' : 'Ocultar');
+}
+
+function switchTab(btn, panelId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#scr-ref > div[id^="ref-"]').forEach(p => p.style.display = 'none');
+  document.getElementById(panelId).style.display = 'block';
+}
+
+// Init
+buildRef();
+updateHome();
+</script>
+</body>
+</html>
